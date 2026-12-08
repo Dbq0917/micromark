@@ -1,7 +1,7 @@
 {
   "name": "micromark-util-chunked",
   "version": "2.0.1",
-  "description": "micromark utility to splice and push with giant arrays",
+  "description": "micromark utility to splice, push, and serialize chunks",
   "license": "MIT",
   "keywords": [
     "micromark",
@@ -9,7 +9,8 @@
     "utility",
     "chunk",
     "splice",
-    "push"
+    "push",
+    "serialize"
   ],
   "repository": "https://github.com/micromark/micromark/tree/main/packages/micromark-util-chunked",
   "bugs": "https://github.com/micromark/micromark/issues",
@@ -40,7 +41,9 @@
     "default": "./index.js"
   },
   "dependencies": {
-    "micromark-util-symbol": "^2.0.0"
+    "devlop": "^1.0.0",
+    "micromark-util-symbol": "^2.0.0",
+    "micromark-util-types": "^2.0.0"
   },
   "scripts": {
     "build": "micromark-build"

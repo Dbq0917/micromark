@@ -1,4 +1,97 @@
-import {constants} from 'micromark-util-symbol'
+/**
+ * @import {Chunk, Code} from 'micromark-util-types'
+ */
+
+import {ok as assert} from 'devlop'
+import {codes, constants, values} from 'micromark-util-symbol'
+
+/**
+ * Decode a chunk code into the value it represents in the original document.
+ *
+ * Next to strings, chunks can be numeric codes that stand for characters
+ * which cannot be represented literally, such as line endings, tabs,
+ * padding, and the replacement character.
+ * This is the single place that defines which characters those codes
+ * represent.
+ *
+ * @param {Code} code
+ *   Chunk code.
+ * @returns {string}
+ *   Value represented by `code` (`''` for `codes.virtualSpace`, which
+ *   represents no character in the original document).
+ */
+export function decodeChunk(code) {
+  switch (code) {
+    case codes.carriageReturn: {
+      return values.cr
+    }
+
+    case codes.lineFeed: {
+      return values.lf
+    }
+
+    case codes.carriageReturnLineFeed: {
+      return values.cr + values.lf
+    }
+
+    case codes.horizontalTab: {
+      return values.ht
+    }
+
+    case codes.virtualSpace: {
+      return ''
+    }
+
+    default: {
+      assert(typeof code === 'number', 'expected number')
+      // Currently only the replacement character.
+      return String.fromCharCode(code)
+    }
+  }
+}
+
+/**
+ * Get the string value of a slice of chunks.
+ *
+ * @param {ReadonlyArray<Chunk>} chunks
+ *   Chunks.
+ * @param {boolean | undefined} [expandTabs=false]
+ *   Whether to expand tabs (default: `false`).
+ * @returns {string}
+ *   Result.
+ */
+export function serializeChunks(chunks, expandTabs) {
+  let index = -1
+  /** @type {Array<string>} */
+  const result = []
+  /** @type {boolean | undefined} */
+  let atTab
+
+  while (++index < chunks.length) {
+    const chunk = chunks[index]
+    /** @type {string} */
+    let value
+
+    if (typeof chunk === 'string') {
+      value = chunk
+    } else if (chunk === codes.horizontalTab) {
+      value = expandTabs ? values.space : values.ht
+    } else if (chunk === codes.virtualSpace) {
+      if (!expandTabs && atTab) {
+        continue
+      }
+
+      value = values.space
+    } else {
+      value = decodeChunk(chunk)
+    }
+
+    atTab = chunk === codes.horizontalTab
+    result.push(value)
+  }
+
+  return result.join('')
+}
 
 /**
  * Like `Array#splice`, but smarter for giant arrays.

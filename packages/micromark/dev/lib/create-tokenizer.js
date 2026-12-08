@@ -40,9 +40,9 @@
 import createDebug from 'debug'
 import {ok as assert} from 'devlop'
 import {markdownLineEnding} from 'micromark-util-character'
-import {push, splice} from 'micromark-util-chunked'
+import {push, serializeChunks, splice} from 'micromark-util-chunked'
 import {resolveAll} from 'micromark-util-resolve-all'
-import {codes, values} from 'micromark-util-symbol'
+import {codes} from 'micromark-util-symbol'
 
 const debug = createDebug('micromark')
 
@@ -641,79 +641,4 @@ function sliceChunks(chunks, token) {
   }
 
   return view
-}
-
-/**
- * Get the string value of a slice of chunks.
- *
- * @param {ReadonlyArray<Chunk>} chunks
- *   Chunks.
- * @param {boolean | undefined} [expandTabs=false]
- *   Whether to expand tabs (default: `false`).
- * @returns {string}
- *   Result.
- */
-function serializeChunks(chunks, expandTabs) {
-  let index = -1
-  /** @type {Array<string>} */
-  const result = []
-  /** @type {boolean | undefined} */
-  let atTab
-
-  while (++index < chunks.length) {
-    const chunk = chunks[index]
-    /** @type {string} */
-    let value
-
-    if (typeof chunk === 'string') {
-      value = chunk
-    } else {
-      switch (chunk) {
-        case codes.carriageReturn: {
-          value = values.cr
-
-          break
-        }
-
-        case codes.lineFeed: {
-          value = values.lf
-
-          break
-        }
-
-        case codes.carriageReturnLineFeed: {
-          value = values.cr + values.lf
-
-          break
-        }
-
-        case codes.horizontalTab: {
-          value = expandTabs ? values.space : values.ht
-
-          break
-        }
-
-        case codes.virtualSpace: {
-          if (!expandTabs && atTab) {
-            continue
-          }
-
-          value = values.space
-
-          break
-        }
-
-        default: {
-          assert(typeof chunk === 'number', 'expected number')
-          // Currently only replacement character.
-          value = String.fromCharCode(chunk)
-        }
-      }
-    }
-
-    atTab = chunk === codes.horizontalTab
-    result.push(value)
-  }
-
-  return result.join('')
 }

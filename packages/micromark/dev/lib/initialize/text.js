@@ -10,8 +10,9 @@
  */
 
 import {ok as assert} from 'devlop'
+import {decodeChunk} from 'micromark-util-chunked'
 import {EditMap} from 'micromark-util-edit-map'
-import {codes, constants, types} from 'micromark-util-symbol'
+import {codes, constants, types, values} from 'micromark-util-symbol'
 
 export const resolver = {resolveAll: createResolver()}
 export const string = initializeFactory('string')
@@ -147,9 +148,8 @@ function createResolver(extraResolver) {
  * stream.
  * The reason to do this here is that it is *much* faster to parse in reverse.
  * And that we can’t hook into `null` to split the line suffix before an EOF.
- * To do: figure out if we can make this into a clean utility, or even in core.
- * As it will be useful for GFMs literal autolink extension (and maybe even
- * tables?)
+ * Which characters the chunks represent is defined once, in
+ * `micromark-util-chunked` (`decodeChunk`).
  *
  * @type {Resolver}
  */
@@ -187,17 +187,18 @@ function resolveAllLineSuffixes(events, context) {
           }
 
           bufferIndex = -1
-        }
-        // Number
-        else if (chunk === codes.horizontalTab) {
-          tabs = true
-          size++
-        } else if (chunk === codes.virtualSpace) {
-          // Empty
         } else {
-          // Replacement character, exit.
-          index++
-          break
+          const value = decodeChunk(chunk)
+
+          if (value === values.ht) {
+            tabs = true
+            size++
+          } else if (value) {
+            // Anything that is not whitespace: exit.
+            index++
+            break
+          }
+          // Otherwise (`codes.virtualSpace`): empty.
         }
       }
 

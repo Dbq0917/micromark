@@ -8,7 +8,7 @@
 [![Backers][backers-badge]][opencollective]
 [![Chat][chat-badge]][chat]
 
-[micromark][] utility to splice and push with giant arrays.
+[micromark][] utility to splice, push, and serialize chunks.
 
 ## Contents
 
@@ -17,7 +17,9 @@
 * [Install](#install)
 * [Use](#use)
 * [API](#api)
+  * [`decodeChunk(code)`](#decodechunkcode)
   * [`push(list, items)`](#pushlist-items)
+  * [`serializeChunks(chunks, expandTabs)`](#serializechunkschunks-expandtabs)
   * [`splice(list, start, remove, items)`](#splicelist-start-remove-items)
 * [Types](#types)
 * [Compatibility](#compatibility)
@@ -28,7 +30,8 @@
 ## What is this?
 
 This package exposes an algorithm to splice for giant arrays, which V8 bugs
-out on.
+out on, and the single definition of which characters the chunks in those
+arrays represent.
 
 ## When should I use this?
 
@@ -78,9 +81,31 @@ splice(events, open - 1, index - open + 3, nextEvents)
 
 ## API
 
-This module exports the identifiers [`push`][api-push]
+This module exports the identifiers [`decodeChunk`][api-decode-chunk],
+[`push`][api-push],
+[`serializeChunks`][api-serialize-chunks],
 and [`splice`][api-splice].
 There is no default export.
+
+### `decodeChunk(code)`
+
+Decode a chunk code into the value it represents in the original document.
+
+Next to strings, chunks can be numeric codes that stand for characters
+which cannot be represented literally, such as line endings, tabs,
+padding, and the replacement character.
+This is the single place that defines which characters those codes
+represent.
+
+###### Parameters
+
+* `code` (`Code`)
+  — chunk code
+
+###### Returns
+
+Value represented by `code` (`string`, `''` for `codes.virtualSpace`, which
+represents no character in the original document).
 
 ### `push(list, items)`
 
@@ -100,6 +125,21 @@ and adds items in batches to prevent V8 from hanging.
 ###### Returns
 
 Either `list` or `items` (`Array<unknown>`).
+
+### `serializeChunks(chunks, expandTabs)`
+
+Get the string value of a slice of chunks.
+
+###### Parameters
+
+* `chunks` (`ReadonlyArray<Chunk>`)
+  — chunks
+* `expandTabs` (`boolean`, default: `false`)
+  — whether to expand tabs
+
+###### Returns
+
+Result (`string`).
 
 ### `splice(list, start, remove, items)`
 
@@ -164,7 +204,11 @@ abide by its terms.
 
 <!-- Definitions -->
 
+[api-decode-chunk]: #decodechunkcode
+
 [api-push]: #pushlist-items
+
+[api-serialize-chunks]: #serializechunkschunks-expandtabs
 
 [api-splice]: #splicelist-start-remove-items
 
